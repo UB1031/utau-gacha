@@ -1,6 +1,7 @@
 const uiTexts = {
   ko: {
     title: "🎧 UTAU 취향 가챠",
+    contactBtn: "문의",
     submitBtn: "+ 음원 등록",
     step1Title: "어떤 UTAU를 만나고 싶나요?",
     step1Sub: "취향 태그를 최대 <strong>5개</strong>까지 골라주세요. 아무것도 선택하지 않으면 <strong>전체 랜덤</strong>으로 뽑아드립니다.",
@@ -27,6 +28,7 @@ const uiTexts = {
   },
   en: {
     title: "🎧 UTAU Gacha",
+    contactBtn: "Contact",
     submitBtn: "+ Register UTAU",
     step1Title: "What kind of UTAU do you want to meet?",
     step1Sub: "Select up to <strong>5</strong> tags. If none selected, a <strong>completely random</strong> UTAU will be drawn.",
@@ -53,6 +55,7 @@ const uiTexts = {
   },
   ja: {
     title: "🎧 UTAU 好みガチャ",
+    contactBtn: "お問い合わせ",
     submitBtn: "+ 音源登録",
     step1Title: "どんなUTAUに出会いたいですか？",
     step1Sub: "好みのタグを最大<strong>5個</strong>まで選んでください。未選択の場合は<strong>完全ランダム</strong>で排出されます。",
@@ -79,6 +82,7 @@ const uiTexts = {
   },
   zh: {
     title: "🎧 UTAU 喜好扭蛋",
+    contactBtn: "联系",
     submitBtn: "+ 登记音源",
     step1Title: "你想遇见什么样的UTAU？",
     step1Sub: "最多可选择 <strong>5个</strong> 标签。若不选择，将进行 <strong>完全随机</strong> 抽取。",

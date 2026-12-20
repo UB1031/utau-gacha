@@ -22,7 +22,7 @@ const uiTexts = {
     coverBtn: "▶ 대표 커버곡 듣기",
     distBtn: "📥 배포처 바로가기",
     reselectBtn: "🔄 다시 선택하기",
-    matchAllRandom: "✨ 전체 랜덤 추천",
+    matchAllRandom: "전체 랜덤 추천",
     matchFallback: "선택하신 조건과 일치하는 음원이 없어 전체 중 랜덤으로 추천해 드려요!",
     matchResult: (sel, cnt) => `🎯 취향 ${sel}개 중 ${cnt}개 일치!`,
     allCat: "전체"
@@ -50,7 +50,7 @@ const uiTexts = {
     coverBtn: "▶ Listen to Cover Song",
     distBtn: "📥 Voicebank Download",
     reselectBtn: "🔄 Reselect Tags",
-    matchAllRandom: "✨ Full Random Recommendation",
+    matchAllRandom: "Full Random Recommendation",
     matchFallback: "No exact match found, so here is a random recommendation!",
     matchResult: (sel, cnt) => `🎯 Matched ${cnt} out of ${sel} tags!`,
     allCat: "All"
@@ -78,7 +78,7 @@ const uiTexts = {
     coverBtn: "▶ 代表カバー曲を聴く",
     distBtn: "📥 配布先へ移動",
     reselectBtn: "🔄 もう一度選ぶ",
-    matchAllRandom: "✨ 完全ランダムおすすめ",
+    matchAllRandom: "完全ランダムおすすめ",
     matchFallback: "一致する音源がないため、全体からランダムでおすすめします！",
     matchResult: (sel, cnt) => `🎯 好み${sel}個中 ${cnt}個一致！`,
     allCat: "すべて"
@@ -106,7 +106,7 @@ const uiTexts = {
     coverBtn: "▶ 收听代表翻唱曲",
     distBtn: "📥 前往音源发布页",
     reselectBtn: "🔄 重新选择",
-    matchAllRandom: "✨ 完全随机推荐",
+    matchAllRandom: "完全随机推荐",
     matchFallback: "没有找到完全匹配的音源，为您随机推荐一位！",
     matchResult: (sel, cnt) => `🎯 喜好 ${sel}项中匹配 ${cnt}项！`,
     allCat: "全部"
@@ -122,6 +122,7 @@ const catTranslations = {
   "복장/패션 스타일": { ko: "복장/패션 스타일", en: "Outfit / Fashion", ja: "服装・スタイル", zh: "服装/穿搭" },
   "종족/판타지/SF": { ko: "종족/판타지/SF", en: "Species / Fantasy", ja: "種族・ファンタジー", zh: "种族/奇幻科幻" },
   "성격/직업/분위기": { ko: "성격/직업/분위기", en: "Personality / Vibe", ja: "性格・職業・雰囲気", zh: "性格/职业/氛围" }
+"젠더/지향": { ko: "젠더/지향", en: "Gender / Orientation", ja: "ジェンダー・指向", zh: "性别/性取向" }
 };
 const tagDict = {
   "저음": ["Low", "低音", "低音"], "초저음": ["Ultra Low", "超低音", "超低音"], "중저음": ["Mid-Low", "中低音", "中低音"],
@@ -279,5 +280,19 @@ const tagDict = {
   "염세적": ["Nihilistic", "厭世的", "厌世"], "다크판타지": ["Dark Fantasy", "ダークファンタジー", "黑暗奇幻"], "사이버펑크": ["Cyberpunk", "サイバーパンク", "赛博朋克"],
   "스팀펑크": ["Steampunk", "スチーム펑크", "蒸汽朋克"], "레트로": ["Retro", "レトロ", "复古"], "세기말": ["Apocalyptic", "世紀末", "世纪末"],
   "몽환적": ["Dreamy", "幻想的", "梦幻"], "우울함": ["Melancholic", "憂鬱", "忧郁"], "청량함": ["Refreshing", "爽やか", "清爽"],
-  "키치함": ["Kitsch", "キッチュ", "媚俗/波普"], "호러": ["Horror", "ホラー", "恐怖"]
+  "키치함": ["Kitsch", "キッチュ", "媚俗/波普"], "호러": ["Horror", "ホラー", "恐怖"],
+
+"무성": ["Genderless / Neutral", "無性", "无性"], "트랜스젠더": ["Transgender", "トランスジェンダー", "跨性别"],
+"논바이너리": ["Non-binary", "ノンバイナリー", "非二元性别"], "젠더퀴어": ["Genderqueer", "ジェンダークィア", "性别酷儿"],
+"안드로진": ["Androgyne", "アンドロジン", "中性人"], "트라이젠더": ["Trigender", "トライジェンダー", "三性别"],
+"뉴트로이스": ["Neutrois", "ニュートロイス", "中性无性别"], "에이젠더": ["Agender", "エイジェンダー", "无性别(Agender)"],
+"젠더리스": ["Genderless", "ジェンダーレス", "无性别(Genderless)"], "데미젠더": ["Demigender", "デミジェンダー", "半性别"],
+"팬젠더": ["Pangender", "パンジェンダー", "泛性别"], "젠더플루이드": ["Genderfluid", "ジェンダーフルイド", "流动性别"],
+"젠더플럭스": ["Genderflux", "ジェンダーフラックス", "波动性别"], "그레이젠더": ["Graygender", "グレイジェンダー", "灰色性别"],
+"제노젠더": ["Xenogender", "ゼノジェンダー", "异性别"], "트랜스마스쿨린": ["Transmasculine", "トランスマスキュリン", "跨性别男性化"],
+"트랜스페미닌": ["Transfeminine", "トランスフェミニン", "跨性别女性化"], "동성애": ["Homosexual", "同性愛", "同性恋"],
+"여성애": ["Sapphic / Lesbian", "女性愛", "女同/爱女"], "남성애": ["Achillean / Gay", "男性愛", "男同/爱男"],
+"양성애": ["Bisexual", "両性愛", "双性恋"], "무성애": ["Asexual", "無性愛", "无性恋"],
+"다성애": ["Polysexual", "多性愛", "多性恋"], "전성애": ["Omnisexual", "全性愛", "全性恋"],
+"범성애": ["Pansexual", "汎性愛", "泛性恋"], "폴리아모리": ["Polyamorous", "ポリアモリー", "多边恋"]
 };

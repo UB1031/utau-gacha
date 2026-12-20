@@ -305,7 +305,7 @@
     document.getElementById("back-btn").onclick = goBackToSelect;
     document.getElementById("modal-reselect-btn").onclick = goBackToSelect;
 
-    pullBtn.onclick = () => {
+       pullBtn.onclick = () => {
       if (allUtauList.length === 0) return alert("No UTAU registered yet!");
 
       let candidates = [];
@@ -328,24 +328,11 @@
         }
       }
 
-      pullBtn.disabled = true;
-      pullBtn.innerText = uiTexts[currentLang].pullingBtn;
-      idleScreen.classList.add("hidden");
-      loadingScreen.classList.remove("hidden");
+      let filtered = candidates.length > 1 ? candidates.filter(c => c.utau.name !== lastPickedName) : candidates;
+      const picked = filtered[Math.floor(Math.random() * filtered.length)];
+      lastPickedName = picked.utau.name;
 
-      setTimeout(() => {
-        loadingScreen.classList.add("hidden");
-        idleScreen.classList.remove("hidden");
-
-        let filtered = candidates.length > 1 ? candidates.filter(c => c.utau.name !== lastPickedName) : candidates;
-        const picked = filtered[Math.floor(Math.random() * filtered.length)];
-        lastPickedName = picked.utau.name;
-
-        showResultModal(picked.utau, picked.matchCount, isFallbackRandom);
-
-        pullBtn.disabled = false;
-        pullBtn.innerText = uiTexts[currentLang].pullBtn;
-      }, 600);
+      showResultModal(picked.utau, picked.matchCount, isFallbackRandom);
     };
 
     function showResultModal(utau, matchCount, isFallbackRandom) {

@@ -192,13 +192,22 @@
             tags: (r[4] || "").split(",").map(normalizeTag).filter(Boolean),
             coverUrl: (r[5] || "#").trim(),
             distUrl: (r[6] || "").trim(),
-            image: (r[7] || "").trim()
+                      image: normalizeImageUrl(r[7])
           });
         }
       } catch (err) {
         console.error(err);
       }
       document.getElementById("total-num").innerText = allUtauList.length;
+    }
+        function normalizeImageUrl(url) {
+      if (!url) return "";
+      const clean = url.trim();
+      const driveMatch = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (clean.includes("https://google.com") && driveMatch) {
+        return `https://googleusercontent.com{driveMatch[1]}`;
+      }
+      return clean;
     }
     function parseCSV(text) {
       const result = [];

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UTAU 취향 가챠 | UTAU Gacha</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1 id="ui-title">🎧 UTAU 취향 가챠</h1>
+      <div class="header-actions">
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" onclick="setLang('ko')">한국어</button>
+          <button type="button" class="lang-btn" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" onclick="setLang('ja')">日本語</button>
+          <button type="button" class="lang-btn" onclick="setLang('zh')">中文</button>
+        </div>
+        <a id="ui-submit-btn" href="https://forms.gle/49uwga1CWEL8aHJDA" target="_blank" class="submit-btn">+ 음원 등록</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="step1-select" class="card-panel">
+      <div class="step-badge">STEP 1</div>
+      <h2 id="ui-step1-title">어떤 UTAU를 만나고 싶나요?</h2>
+      <p class="sub-text">
+        <span id="ui-step1-sub">취향 태그를 최대 <strong>5개</strong>까지 골라주세요. 아무것도 선택하지 않으면 <strong>전체 랜덤</strong>으로 뽑아드립니다.</span>
+        (<span id="ui-reg-count">등록 음원</span>: <span id="total-num">0</span><span id="ui-unit">개</span>)
+      </p>
+
+      <div class="selected-bar">
+        <div class="selected-top">
+          <span><span id="ui-selected-title">선택한 취향</span> (<strong id="count">0</strong>/5)</span>
+          <button id="reset-btn" type="button">전체 해제</button>
+        </div>
+        <div id="selected-tags" class="selected-container"></div>
+      </div>
+
+      <input type="text" id="tag-search" placeholder="🔍 태그 검색 (예: 저음, 안경, 흑발, 인외, 소년음...)">
+      <div id="category-tabs" class="tabs"></div>
+      <div id="tag-pool" class="tag-pool"></div>
+
+      <div class="bottom-action">
+        <button id="go-gacha-btn" class="primary-btn">선택 완료! 가챠 뽑으러 가기 →</button>
+      </div>
+    </section>
+
+    <section id="step2-gacha" class="card-panel hidden">
+      <div class="gacha-top-nav">
+        <span class="step-badge">STEP 2</span>
+        <button id="back-btn" type="button" class="back-btn">← 취향 다시 고르기</button>
+      </div>
+
+      <div id="summary-tags" class="summary-tags"></div>
+
+      <div class="gacha-box">
+        <div id="idle-screen" class="idle-screen">
+          <div class="capsule-icon">🎤</div>
+          <h3 id="ui-ready-title">준비가 완료되었습니다</h3>
+          <p id="ui-ready-sub">아래 버튼을 눌러 음원을 뽑아보세요.</p>
+        </div>
+
+        <div id="loading-screen" class="loading-screen hidden">
+          <div class="spinner">💿</div>
+          <p id="ui-loading-text">음원을 찾는 중...</p>
+        </div>
+      </div>
+
+      <button id="pull-btn" class="primary-btn">🎰 가챠 돌리기!</button>
+    </section>
+  </main>
+
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <button id="close-modal-btn" class="modal-close" type="button">✕</button>
+      <div class="match-badge" id="match-info">✨ GET!</div>
+
+      <div class="modal-body">
+        <div class="fullbody-wrap">
+          <img id="res-img" src="" alt="UTAU 전신 일러스트">
+        </div>
+        <div class="res-details">
+          <div>
+            <h2 id="res-name">음원 이름</h2>
+            <p class="creator"><span id="ui-creator-label">제작자:</span> <span id="res-creator-val"></span></p>
+            <p id="res-desc" class="desc">음원 설명</p>
+            <div id="res-tags" class="res-tags"></div>
+          </div>
+          <div>
+            <div class="res-links">
+              <a id="res-cover" href="#" target="_blank" class="btn-cover">▶ 대표 커버곡 듣기</a>
+              <a id="res-dist" href="#" target="_blank" class="btn-dist">📥 배포처 바로가기</a>
+            </div>
+            <button id="modal-reselect-btn" type="button" class="reselect-btn">🔄 다시 선택하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="data.js"></script>
+  <script src="lang.js"></script>
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR5Q_F850FXVK7EywXlK8Fm98BIDoQDCBh5dsivMX1YqMN5vhYJqRfNzih7m_5yrwQxci7Z3Bb_EMdA/pub?gid=1915129683&single=true&output=csv";
+
+    let currentLang = "ko";
+    let allUtauList = [...utauList];
+    let selectedTags = [];
+    let currentCategory = "전체";
+    let lastPickedName = "";
+
+    const step1 = document.getElementById("step1-select");
+    const step2 = document.getElementById("step2-gacha");
+    const countEl = document.getElementById("count");
+    const selectedTagsEl = document.getElementById("selected-tags");
+    const tagPoolEl = document.getElementById("tag-pool");
+    const categoryTabsEl = document.getElementById("category-tabs");
+    const searchInput = document.getElementById("tag-search");
+    const pullBtn = document.getElementById("pull-btn");
+    const idleScreen = document.getElementById("idle-screen");
+    const loadingScreen = document.getElementById("loading-screen");
+    const resultModal = document.getElementById("result-modal");
+
+    function normalizeTag(rawTag) {
+      const clean = rawTag.replace("#", "").trim();
+      const lower = clean.toLowerCase();
+      for (const [koKey, transArr] of Object.entries(tagDict)) {
+        if (koKey.toLowerCase() === lower) return koKey;
+        if (transArr.some(t => t.toLowerCase() === lower)) return koKey;
+      }
+      return clean;
+    }
+
+    function getTagLabel(koTag) {
+      if (currentLang === "ko" || !tagDict[koTag]) return koTag;
+      const idx = currentLang === "en" ? 0 : currentLang === "ja" ? 1 : 2;
+      return tagDict[koTag][idx] || koTag;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const btnLang = btn.getAttribute("onclick").match(/'(\w+)'/)[1];
+        btn.classList.toggle("active", btnLang === lang);
+      });
+
+      const t = uiTexts[lang];
+      document.getElementById("ui-title").innerText = t.title;
+      document.getElementById("ui-submit-btn").innerText = t.submitBtn;
+      document.getElementById("ui-step1-title").innerText = t.step1Title;
+      document.getElementById("ui-step1-sub").innerHTML = t.step1Sub;
+      document.getElementById("ui-reg-count").innerText = t.regCount;
+      document.getElementById("ui-unit").innerText = t.unit;
+      document.getElementById("ui-selected-title").innerText = t.selectedTitle;
+      document.getElementById("reset-btn").innerText = t.resetBtn;
+      searchInput.placeholder = t.searchPlaceholder;
+      document.getElementById("go-gacha-btn").innerText = t.goGachaBtn;
+      document.getElementById("back-btn").innerText = t.backBtn;
+      document.getElementById("ui-ready-title").innerText = t.readyTitle;
+      document.getElementById("ui-ready-sub").innerText = t.readySub;
+      document.getElementById("ui-loading-text").innerText = t.loadingText;
+      pullBtn.innerText = t.pullBtn;
+      document.getElementById("ui-creator-label").innerText = t.creatorLabel;
+      document.getElementById("res-cover").innerText = t.coverBtn;
+      document.getElementById("res-dist").innerText = t.distBtn;
+      document.getElementById("modal-reselect-btn").innerText = t.reselectBtn;
+
+      initCategories();
+      updateSelectedUI();
+      renderTagPool();
+    }
+
+    async function loadGoogleSheetData() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("여기에_복사한")) {
+        document.getElementById("total-num").innerText = allUtauList.length;
+        return;
+      }
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r[1]) continue;
+          allUtauList.push({
+            name: r[1].trim(),
+            creator: (r[2] || "Unknown").trim(),
+            desc: (r[3] || "").trim(),
+            tags: (r[4] || "").split(",").map(normalizeTag).filter(Boolean),
+            coverUrl: (r[5] || "#").trim(),
+            distUrl: (r[6] || "").trim(),
+            image: (r[7] || "").trim()
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      document.getElementById("total-num").innerText = allUtauList.length;
+    }
+    function parseCSV(text) {
+      const result = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell); cell = ""; }
+        else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(cell); result.push(row); row = []; cell = "";
+        } else { cell += ch; }
+      }
+      if (cell || row.length) { row.push(cell); result.push(row); }
+      return result;
+    }
+
+    function initCategories() {
+      const categories = ["전체", ...Object.keys(tagCategories)];
+      categoryTabsEl.innerHTML = categories.map(cat => {
+        const label = cat === "전체" ? uiTexts[currentLang].allCat : (catTranslations[cat]?.[currentLang] || cat);
+        return `<button class="tab-btn ${cat === currentCategory ? 'active' : ''}" onclick="setCategory('${cat}')">${label}</button>`;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      initCategories();
+      renderTagPool();
+    }
+
+    function renderTagPool() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let tagsToShow = [];
+      if (currentCategory === "전체") {
+        Object.values(tagCategories).forEach(arr => tagsToShow.push(...arr));
+      } else {
+        tagsToShow = tagCategories[currentCategory] || [];
+      }
+      if (keyword) {
+        tagsToShow = tagsToShow.filter(koTag => {
+          const allLabels = [koTag, ...(tagDict[koTag] || [])].map(s => s.toLowerCase());
+          return allLabels.some(lbl => lbl.includes(keyword));
+        });
+      }
+      tagPoolEl.innerHTML = tagsToShow.map(koTag => {
+        const isSelected = selectedTags.includes(koTag);
+        const isDisabled = !isSelected && selectedTags.length >= 5;
+        return `<button class="tag-btn ${isSelected ? 'selected' : ''}" ${isDisabled ? 'disabled' : ''} onclick="toggleTag('${koTag}')">#${getTagLabel(koTag)}</button>`;
+      }).join("");
+    }
+
+    function toggleTag(koTag) {
+      if (selectedTags.includes(koTag)) {
+        selectedTags = selectedTags.filter(t => t !== koTag);
+      } else {
+        if (selectedTags.length >= 5) return;
+        selectedTags.push(koTag);
+      }
+      updateSelectedUI();
+      renderTagPool();
+    }
+
+    function updateSelectedUI() {
+      countEl.innerText = selectedTags.length;
+      if (selectedTags.length === 0) {
+        selectedTagsEl.innerHTML = `<span class="placeholder">${uiTexts[currentLang].placeholder}</span>`;
+      } else {
+        selectedTagsEl.innerHTML = selectedTags.map(koTag => 
+          `<span class="selected-chip" onclick="toggleTag('${koTag}')">#${getTagLabel(koTag)} ✕</span>`
+        ).join("");
+      }
+    }
+
+    document.getElementById("reset-btn").onclick = () => {
+      selectedTags = [];
+      updateSelectedUI();
+      renderTagPool();
+    };
+
+    searchInput.addEventListener("input", renderTagPool);
+
+    document.getElementById("go-gacha-btn").onclick = () => {
+      const summaryEl = document.getElementById("summary-tags");
+      summaryEl.innerHTML = selectedTags.length === 0 
+        ? `<span class="sum-chip">${uiTexts[currentLang].randomMode}</span>` 
+        : selectedTags.map(t => `<span class="sum-chip">#${getTagLabel(t)}</span>`).join("");
+
+      idleScreen.classList.remove("hidden");
+      loadingScreen.classList.add("hidden");
+      pullBtn.innerText = uiTexts[currentLang].pullBtn;
+      step1.classList.add("hidden");
+      step2.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function goBackToSelect() {
+      resultModal.classList.add("hidden");
+      step2.classList.add("hidden");
+      step1.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("back-btn").onclick = goBackToSelect;
+    document.getElementById("modal-reselect-btn").onclick = goBackToSelect;
+
+    pullBtn.onclick = () => {
+      if (allUtauList.length === 0) return alert("No UTAU registered yet!");
+
+      let candidates = [];
+      let isFallbackRandom = false;
+
+      if (selectedTags.length === 0) {
+        candidates = allUtauList.map(u => ({ utau: u, matchCount: 0 }));
+      } else {
+        const scored = allUtauList.map(u => {
+          const matchCount = selectedTags.filter(t => u.tags.includes(t)).length;
+          return { utau: u, matchCount };
+        }).filter(item => item.matchCount > 0);
+
+        if (scored.length === 0) {
+          isFallbackRandom = true;
+          candidates = allUtauList.map(u => ({ utau: u, matchCount: 0 }));
+        } else {
+          const maxMatch = Math.max(...scored.map(item => item.matchCount));
+          candidates = scored.filter(item => item.matchCount === maxMatch);
+        }
+      }
+
+      pullBtn.disabled = true;
+      pullBtn.innerText = uiTexts[currentLang].pullingBtn;
+      idleScreen.classList.add("hidden");
+      loadingScreen.classList.remove("hidden");
+
+      setTimeout(() => {
+        loadingScreen.classList.add("hidden");
+        idleScreen.classList.remove("hidden");
+
+        let filtered = candidates.length > 1 ? candidates.filter(c => c.utau.name !== lastPickedName) : candidates;
+        const picked = filtered[Math.floor(Math.random() * filtered.length)];
+        lastPickedName = picked.utau.name;
+
+        showResultModal(picked.utau, picked.matchCount, isFallbackRandom);
+
+        pullBtn.disabled = false;
+        pullBtn.innerText = uiTexts[currentLang].pullBtn;
+      }, 600);
+    };
+
+    function showResultModal(utau, matchCount, isFallbackRandom) {
+      const t = uiTexts[currentLang];
+      const badge = document.getElementById("match-info");
+      if (selectedTags.length === 0) {
+        badge.innerText = t.matchAllRandom;
+      } else if (isFallbackRandom) {
+        badge.innerText = t.matchFallback;
+      } else {
+        badge.innerText = t.matchResult(selectedTags.length, matchCount);
+      }
+
+      document.getElementById("res-img").src = utau.image || "https://placeholder.com";
+      document.getElementById("res-name").innerText = utau.name;
+      document.getElementById("res-creator-val").innerText = utau.creator;
+      document.getElementById("res-desc").innerText = utau.desc;
+      document.getElementById("res-cover").href = utau.coverUrl;
+
+      const distBtn = document.getElementById("res-dist");
+      if (utau.distUrl) {
+        distBtn.style.display = "block";
+        distBtn.href = utau.distUrl;
+      } else {
+        distBtn.style.display = "none";
+      }
+
+      document.getElementById("res-tags").innerHTML = utau.tags.map(tag => 
+        `<span class="tag ${selectedTags.includes(tag) ? 'highlight' : ''}">#${getTagLabel(tag)}</span>`
+      ).join("");
+
+      resultModal.classList.remove("hidden");
+    }
+
+    document.getElementById("close-modal-btn").onclick = () => resultModal.classList.add("hidden");
+    resultModal.onclick = (e) => { if (e.target === resultModal) resultModal.classList.add("hidden"); };
+
+    setLang("ko");
+    loadGoogleSheetData();
+  </script>
+</body>
+</html>

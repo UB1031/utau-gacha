@@ -11,6 +11,8 @@ header h1 { font-size: 1.3rem; font-weight: 800; color: #0f172a; letter-spacing:
 .lang-btn:hover { color: #0f172a; }
 .lang-btn.active { background: #ffffff; color: #00838f; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
+.contact-btn { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; text-decoration: none; padding: 6px 13px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; transition: 0.15s; }
+.contact-btn:hover { background: #e2e8f0; color: #0f172a; }
 .submit-btn { background: #0f172a; color: #ffffff; text-decoration: none; padding: 7px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
 .submit-btn:hover { background: #334155; }
 
